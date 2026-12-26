@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vinyl turntable</title>
+<meta name="claude:search" content="A full-screen vinyl record player. Drag the brass gramophone arm onto the spinning record to play, lift it off to pause, and use the previous, play and next buttons. The cover sits in the middle of the record, and the vinyl colour and deck can be changed. Also called a turntable, record player or Spotify remote.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turntable">
+<meta name="theme-color" content="#e8543f">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--wall:#e8543f;--ink:#260b09;--cream:#fff3e4;--deck:linear-gradient(100deg,#7a4322,#93552c 30%,#6d3a1c 62%,#8a4e28);--edge:#4a2410}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:500 16px/1.4 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+main{min-height:100%;max-width:1060px;margin:auto;padding:max(10px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));display:grid;gap:12px;align-content:center;justify-items:center}
+main>*{width:100%;max-width:460px}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:44px;align-items:center}main>*{max-width:none}header{grid-column:1/-1}#stage{grid-row:2/4}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;margin:0;letter-spacing:-.02em}
+.pill{padding:0 18px;border-radius:22px;background:var(--ink);color:var(--cream);font-weight:700}
+#stage{position:relative;aspect-ratio:400/400;max-height:62vh;max-width:min(100%,62vh);justify-self:center;border-radius:6%;background:var(--deck);box-shadow:inset 0 2px 0 #ffffff40,inset 0 -6px 0 var(--edge),0 18px 0 -6px #9c2c1d;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage>*{position:absolute}
+#platter{left:3.5%;top:10.5%;width:80.5%;height:80.5%;border-radius:50%;background:conic-gradient(#d9d4cc,#8b867f,#efeae2,#7c776f,#d9d4cc,#8b867f,#efeae2,#7c776f,#d9d4cc);box-shadow:0 8px 14px #0007}
+#disc{left:5%;top:12%;width:77.5%;height:77.5%;border-radius:50%;cursor:grab;will-change:transform}
+#disc>*{position:absolute;border-radius:50%}
+#face,#grooves{inset:0;overflow:hidden}
+#face{background-size:cover;background-position:center}
+#grooves{background:repeating-radial-gradient(circle closest-side,#0000 0 .7%,#00000038 .9% 1.1%,#ffffff12 1.3% 1.5%),radial-gradient(circle closest-side,#0000 0 56%,#0005 56.4% 57%,#0000 57.4% 77%,#0005 77.4% 78%,#0000 78.4% 96%,#0004 97%,#fff3 98.6%,#0006 100%)}
+#label{inset:31%;background:#ddd center/cover;box-shadow:0 0 0 2px #0006}
+#sheen{left:5%;top:12%;width:77.5%;height:77.5%;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,#fff0 0 6%,#ffffff52 11%,#fff0 17% 53%,#ffffff3d 60%,#fff0 67%);-webkit-mask:radial-gradient(circle closest-side,#0000 39%,#000 40%);mask:radial-gradient(circle closest-side,#0000 39%,#000 40%)}
+#spindle{left:42.55%;top:49.55%;width:2.4%;height:2.4%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8d8880 70%);box-shadow:1px 2px 3px #0008;pointer-events:none}
+#armsvg{inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#arm{pointer-events:auto;cursor:grab}
+#arm:focus{outline:none}#arm:focus-visible .hit{stroke:var(--cream);stroke-width:2}
+</style>
+<header><h1>Turntable</h1><button class="pill" id="connect">Connect Spotify</button></header>
+<div id="stage">
+  <div id="platter"></div>
+  <div id="disc"><div id="face"></div><div id="grooves"></div><div id="label"></div></div>
+  <div id="sheen"></div><div id="spindle"></div>
+  <svg id="armsvg" viewBox="0 0 400 400" aria-hidden="false">
+    <defs>
+      <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#7d5313"/><stop offset=".3" stop-color="#ffe9a6"/><stop offset=".55" stop-color="#d6a03a"/><stop offset="1" stop-color="#6b430c"/></linearGradient>
+      <radialGradient id="bx" cx=".35" cy=".3"><stop offset="0" stop-color="#fff2c0"/><stop offset=".5" stop-color="#d29b35"/><stop offset="1" stop-color="#6b430c"/></radialGradient>
+    </defs>
+    <circle cx="352" cy="58" r="31" fill="#0004" transform="translate(3 6)"/><circle cx="352" cy="58" r="31" fill="#2a1a12"/><circle cx="352" cy="58" r="26" fill="url(#bx)"/>
+    <g id="armshadow" opacity=".32"><path d="M0 0C10 50 13 105 7 150Q4 176 0 190" fill="none" stroke="#000" stroke-width="11" stroke-linecap="round"/><circle cy="196" r="17"/></g>
+    <g id="arm" tabindex="0" role="slider" aria-label="Tonearm" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <path class="hit" d="M-26-30H30V232H-30Z" fill="#fff0"/>
+      <path d="M0-26V0" stroke="#3a2417" stroke-width="16" stroke-linecap="round"/>
+      <path d="M0 0C10 50 13 105 7 150Q4 176 0 190" fill="none" stroke="#5a390b" stroke-width="13" stroke-linecap="round"/>
+      <path d="M0 0C10 50 13 105 7 150Q4 176 0 190" fill="none" stroke="#d6a03a" stroke-width="10" stroke-linecap="round"/>
+      <path d="M-2 0C8 50 11 105 5 150Q2 176-2 190" fill="none" stroke="#fff0bd" stroke-width="2.6" stroke-linecap="round"/>
+      <circle r="13" fill="url(#bx)" stroke="#5a390b"/><circle r="4" fill="#5a390b"/>
+      <circle cy="194" r="18" fill="url(#bx)" stroke="#5a390b"/><circle cy="194" r="12.5" fill="#f4e6c4" stroke="#8a5e18"/><circle cy="194" r="4" fill="url(#bx)" stroke="#5a390b"/>
+      <path d="M-2.5 211H2.5L.8 220H-.8Z" fill="#eee" stroke="#444" stroke-width=".7"/>
+    </g>
+  </svg>
+</div>
+<style>
+#now{display:grid;gap:2px;padding-top:12px}
+#title{font-size:clamp(26px,7vw,40px);line-height:1.08;margin:0;letter-spacing:-.03em;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:3px}
+#artist{font-size:18px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msg{margin:2px 0 0;min-height:22px;font-size:15px}#msg a{color:inherit;font-weight:700}
+.seek{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;font-variant-numeric:tabular-nums;font-size:14px}.seek span:last-child{text-align:right}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:32px;background:none;margin:0;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--p),#260b0940 var(--p))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--p),#260b0940 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--cream);border:4px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--cream);border:4px solid var(--ink)}
+.ctl{display:flex;justify-content:center;align-items:center;gap:26px}
+.ctl button{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0}.ctl svg{width:30px;fill:currentColor}
+#play{width:72px;height:72px;background:var(--ink);color:var(--cream)}#play svg{width:34px}
+.ctl button:active{transform:scale(.94)}
+</style>
+<section id="now">
+  <h2 id="title"></h2><p id="artist"></p><p id="msg" role="status"></p>
+  <div class="seek"><span id="t0">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in song"><span id="t1">0:00</span></div>
+  <div class="ctl">
+    <button id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button>
+    <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="pp" d="M6 3l15 9-15 9z"/></svg></button>
+    <button id="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4v16l11-8z"/></svg></button>
+  </div>
+</section>
+<style>
+#looks{display:grid;gap:4px}
+.row{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:4px 3px;scrollbar-width:none}
+.row b{flex:none;width:46px;font-size:15px}
+.sw{flex:none;width:44px;height:44px;border-radius:50%;padding:0;border:3px solid #0000;background-clip:padding-box;background-size:cover;position:relative;overflow:hidden}
+.sw[aria-pressed=true]{border-color:var(--cream)}
+.sw i{position:absolute;inset:34%;border-radius:50%;background:var(--cream)}
+.sq{border-radius:12px}
+#custom{appearance:none;-webkit-appearance:none;cursor:pointer}#custom::-webkit-color-swatch-wrapper{padding:0}#custom::-webkit-color-swatch{border:0;border-radius:50%}
+label.sw{display:grid;place-items:center;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red) padding-box}label.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+</style>
+<section id="looks" aria-label="Looks">
+  <div class="row" id="vinyls"><b>Vinyl</b></div>
+  <div class="row" id="decks"><b>Deck</b></div>
+</section>
+</main>
+
+<style>
+dialog{border:0;padding:24px;border-radius:24px;width:min(440px,calc(100% - 24px));max-height:88dvh;overflow:auto;background:var(--cream);color:var(--ink)}
+dialog::backdrop{background:#260b09b0}
+dialog h2{margin:0 0 8px;font-size:26px;letter-spacing:-.02em}dialog p{margin:8px 0}dialog ol{padding-left:20px;margin:10px 0}dialog li{margin:7px 0}
+dialog code{display:block;background:#260b0914;padding:10px;border-radius:10px;overflow-wrap:anywhere;font-size:14px;user-select:all;-webkit-user-select:all}
+#cid{width:100%;height:48px;border:2px solid var(--ink);border-radius:12px;padding:0 12px;background:#fff;font-size:16px;margin:6px 0 14px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}.ghost{padding:0 16px;border-radius:22px;border:2px solid var(--ink);font-weight:700}
+</style>
+<dialog id="dlg" aria-labelledby="dh">
+  <h2 id="dh">Connect Spotify</h2>
+  <div id="framed" hidden><p>This Claude preview can't reach Spotify, so it plays the demo records. Host the same page at your own https address and this button signs you in to Spotify.</p></div>
+  <div id="setup">
+    <p>One-time setup. You need Spotify Premium.</p>
+    <ol>
+      <li>Create an app at <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and tick Web API.</li>
+      <li>Add this Redirect URI:<code id="ruri"></code></li>
+      <li>Paste the app's Client ID here. Never paste the client secret.</li>
+    </ol>
+    <label for="cid">Client ID</label><input id="cid" autocomplete="off" autocapitalize="off" spellcheck="false">
+  </div>
+  <div class="acts"><button class="pill" id="go">Sign in with Spotify</button><button class="ghost" id="out" hidden>Disconnect</button><button class="ghost" id="close">Close</button></div>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store={get(k,f){try{const v=localStorage.getItem('tt.'+k);return v==null?f:JSON.parse(v)}catch{return f}},set(k,v){try{localStorage.setItem('tt.'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('tt.'+k)}catch{}}};
+const framed=window.top!==window||!!window.claude||location.protocol!=='https:'&&!/^(127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), mmss=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* ---------- looks ---------- */
+const splat=(base,cols)=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;return Array.from({length:42},()=>{const a=r()*6.28,d=20+r()*30,z=.5+r()*r()*4;return `radial-gradient(circle at ${50+Math.cos(a)*d}% ${50+Math.sin(a)*d}%,${cols[Math.floor(r()*cols.length)]} ${z}%,#0000 ${z+.3}%)`}).join()+','+base};
+const VINYL=[
+ ['Classic black','radial-gradient(#26262a,#0c0c0e)'],
+ ['Cherry','radial-gradient(#ff3a4e,#a80d25)'],
+ ['Cobalt marble','conic-gradient(#1238b8,#8fb4ff 8%,#1c49d6 17%,#0c2580 30%,#6f9bff 41%,#1238b8 52%,#dbe6ff 60%,#1c49d6 68%,#0c2580 82%,#7aa3ff 91%,#1238b8)'],
+ ['Splatter',splat('#f6efe0',['#e0243b','#111','#ffb400','#0a7bd6'])],
+ ['Sunburst','conic-gradient(#ffb400 0 8.33%,#ef4a23 0 16.66%,#ffb400 0 25%,#ef4a23 0 33.33%,#ffb400 0 41.66%,#ef4a23 0 50%,#ffb400 0 58.33%,#ef4a23 0 66.66%,#ffb400 0 75%,#ef4a23 0 83.33%,#ffb400 0 91.66%,#ef4a23 0)'],
+ ['Half and half','linear-gradient(90deg,#ff9ec7 50%,#17a2a8 50%)'],
+ ['Gold','conic-gradient(#8a6415,#ffe79a 12%,#b98a26 25%,#fff1b8 38%,#8a6415 50%,#ffe79a 62%,#b98a26 75%,#fff1b8 88%,#8a6415)'],
+ ['Picture disc','cover']];
+const DECK=[['Walnut','linear-gradient(100deg,#7a4322,#93552c 30%,#6d3a1c 62%,#8a4e28)','#4a2410'],['Ivory','linear-gradient(#fff6e6,#ecdcc0)','#c2ab86'],['Midnight','linear-gradient(#2c3150,#191c33)','#0b0d1c'],['Mint','linear-gradient(#a9dccb,#7fc0ab)','#4c8c78']];
+let look={v:0,d:0,c:'#8a2be2',...store.get('look',{})}, S={title:'',artist:'',art:'',dur:1,pos:0,playing:false,url:''};
+const css=u=>`url("${u}")`;
+function paint(){
+  const v=look.v==='c'?`radial-gradient(${look.c},color-mix(in srgb,${look.c},#000 45%))`:VINYL[look.v]?.[1]??VINYL[0][1];
+  $('face').style.background=v==='cover'?`${S.art?css(S.art):'none'} center/cover #222`:v;
+  $('label').style.background=v==='cover'?'#fff3e4':`${S.art?css(S.art):'none'} center/cover #ddd`;
+  $('label').style.inset=v==='cover'?'45%':'';
+  const d=DECK[look.d]||DECK[0], r=document.documentElement.style;r.setProperty('--deck',d[1]);r.setProperty('--edge',d[2]);
+  document.querySelectorAll('.sw').forEach(b=>{if(b.dataset.k)b.setAttribute('aria-pressed',String(look[b.dataset.k])===b.dataset.i)});
+  $('vinyls').querySelector('label').style.borderColor=look.v==='c'?'var(--cream)':'';
+}
+$('vinyls').insertAdjacentHTML('beforeend',VINYL.map((v,i)=>`<button class="sw" data-k="v" data-i="${i}" aria-label="${v[0]} vinyl" style="background:${v[1]==='cover'?'linear-gradient(135deg,#1c49d6,#ff9ec7 60%,#ffb400)':v[1]}"><i></i></button>`).join('')+`<label class="sw" title="Your own colour"><input type="color" id="custom" aria-label="Your own vinyl colour"></label>`);
+$('decks').insertAdjacentHTML('beforeend',DECK.map((d,i)=>`<button class="sw sq" data-k="d" data-i="${i}" aria-label="${d[0]} deck" style="background:${d[1]}"></button>`).join(''));
+$('looks').addEventListener('click',e=>{const b=e.target.closest('button.sw');if(b){look[b.dataset.k]=+b.dataset.i;store.set('look',look);paint()}});
+$('custom').value=look.c;$('custom').addEventListener('input',e=>{look.c=e.target.value;look.v='c';store.set('look',look);paint()});
+
+/* ---------- demo records, with a small synth ---------- */
+const cover=b=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${b}</svg>`);
+const DEMO=[
+ {title:'Slow Sunday Sun',artist:'Demo record',dur:96e3,ch:[[57,60,64,67],[53,57,60,64],[60,64,67,71],[55,59,62,65]],bt:.42,art:cover('<path fill="#ffcf4a" d="M0 0h100v100H0z"/><circle cx="50" cy="50" r="30" fill="#ef4a23"/><path fill="#1c2b6b" d="M0 58q25-12 50 0t50 0v42H0z"/><path fill="#2f5bd0" d="M0 72q25-12 50 0t50 0v28H0z"/>')},
+ {title:'Night Bus Home',artist:'Demo record',dur:84e3,ch:[[50,57,60,65],[48,55,58,64],[46,53,57,62],[45,52,55,61]],bt:.3,art:cover('<path fill="#14153a" d="M0 0h100v100H0z"/><circle cx="68" cy="30" r="13" fill="#ffe9a6"/><path fill="#ff5d8f" d="M10 60h22v40H10zM38 46h18v54H38z"/><path fill="#17a2a8" d="M62 56h28v44H62z"/>')},
+ {title:'Paper Boats',artist:'Demo record',dur:108e3,ch:[[60,64,67,74],[62,65,69,72],[57,60,64,71],[55,59,62,69]],bt:.5,art:cover('<path fill="#9fe0da" d="M0 0h100v100H0z"/><path fill="#fff" d="M50 22v36H24z"/><path fill="#ffd9d0" d="M50 22v36h26z"/><path fill="#e0243b" d="M14 62h72L72 80H28z"/>')}];
+let ac,bus,nextT=0,crackle;
+function sound(on){
+  if(on){
+    if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;bus=ac.createGain();const f=ac.createBiquadFilter();f.frequency.value=2200;bus.connect(f).connect(ac.destination);
+      const n=ac.sampleRate*3,b=ac.createBuffer(1,n,ac.sampleRate),q=b.getChannelData(0);for(let i=0;i<n;i++)q[i]=(Math.random()-.5)*.012+(Math.random()<.00025?(Math.random()-.5)*.7:0);
+      const s=ac.createBufferSource();s.buffer=b;s.loop=true;crackle=ac.createGain();crackle.gain.value=0;s.connect(crackle).connect(ac.destination);s.start()}
+    ac.resume().catch(()=>{});bus.gain.setTargetAtTime(.5,ac.currentTime,.05);crackle.gain.setTargetAtTime(.35,ac.currentTime,.02);nextT=ac.currentTime+.25;
+  }else if(ac){bus.gain.setTargetAtTime(0,ac.currentTime,.04);crackle.gain.setTargetAtTime(0,ac.currentTime,.04)}
+}
+function note(m,t,l,g,type){const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.015);v.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(v).connect(bus);o.start(t);o.stop(t+l+.05)}
+function band(){if(!ac||ac.state!=='running'||document.hidden)return;if(nextT<ac.currentTime)nextT=ac.currentTime+.05;const d=DEMO[demo.i];while(nextT<ac.currentTime+.25){const k=Math.floor((S.pos/1000+nextT-ac.currentTime)/d.bt),c=d.ch[Math.floor(k/8)%4];if(k%8===0){note(c[0]-12,nextT,d.bt*7,.35,'triangle');c.forEach(n=>note(n,nextT,d.bt*7,.09,'sine'))}note(c[[0,2,1,3,2,3,1,2][k%8]]+12,nextT,.7,.16,'triangle');nextT+=d.bt}}
+const demo={i:0,load(){const d=DEMO[this.i];Object.assign(S,{title:d.title,artist:d.artist,art:d.art,dur:d.dur,url:''});show()},
+ play(pos){if(pos!=null)S.pos=pos;S.playing=true;sound(true);say("");show()},pause(){S.playing=false;sound(false);show()},
+ seek(p){S.pos=p;show()},skip(n){this.i=(this.i+n+DEMO.length)%DEMO.length;S.pos=0;this.load()},next(){this.skip(1)},prev(){S.pos>4000?this.seek(0):this.skip(-1)}};
+
+/* ---------- Spotify Web API, sign-in with PKCE ---------- */
+const REDIR=location.origin+location.pathname, API='https://api.spotify.com/v1/me/player';
+let tok=store.get('tok',null), hush=0, timer, wait=0, refreshing;
+const say=(t,href,label)=>{const m=$('msg');m.textContent=t;if(href){const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent=label;m.append(' ',a)}};
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+async function login(){
+  const id=$('cid').value.trim();if(!/^[0-9a-f]{32}$/i.test(id)){$('cid').focus();$('cid').setCustomValidity('A Client ID is 32 letters and digits.');$('cid').reportValidity();return}
+  const v=b64(crypto.getRandomValues(new Uint8Array(48))),state=b64(crypto.getRandomValues(new Uint8Array(12)));
+  store.set('cid',id);store.set('pkce',{v,state});
+  const ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:REDIR,state,scope:'user-read-playback-state user-modify-playback-state user-read-currently-playing',code_challenge_method:'S256',code_challenge:ch});
+}
+async function token(body){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:store.get('cid',''),...body})}),j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=Error(j.error_description||'Spotify sign-in failed');e.dead=r.status===400;throw e}
+  tok={a:j.access_token,r:j.refresh_token||tok?.r,x:Date.now()+j.expires_in*1000-60e3};store.set('tok',tok);
+}
+const renew=()=>refreshing??=token({grant_type:'refresh_token',refresh_token:tok.r}).catch(e=>{if(e.dead)leave('Your Spotify sign-in ended. Connect again.');throw e}).finally(()=>refreshing=null);
+async function api(path,method='GET',again){
+  if(Date.now()<wait)throw Error('Spotify asked for a short pause. Try again in a moment.');
+  if(Date.now()>tok.x)await renew();
+  const r=await fetch(API+path,{method,headers:{Authorization:'Bearer '+tok.a}});
+  if(r.status===401&&!again){await renew();return api(path,method,true)}
+  if(r.status===429){wait=Date.now()+1000*(+r.headers.get('Retry-After')||5);throw Error('Spotify asked for a short pause. Try again in a moment.')}
+  if(r.status===204)return null;
+  const j=await r.json().catch(()=>null);
+  if(!r.ok){const e=Error(j?.error?.reason==='PREMIUM_REQUIRED'?'Spotify only allows this with Premium.':r.status===403?'Spotify did not allow that just now.':j?.error?.message||'Spotify did not answer.');e.status=r.status;throw e}
+  return j;
+}
+const openSpotify=()=>say('Start a song in Spotify first, then come back.','https://open.spotify.com','Open Spotify');
+async function poll(){
+  clearTimeout(timer);if(!tok)return;
+  if(!document.hidden)try{
+    const t=Date.now(),p=await api('?additional_types=track,episode');
+    if(t>hush&&!drag&&tok){
+      if(!p?.item){S.playing=false;if(!spot.has)Object.assign(S,{title:'Nothing playing',artist:'Spotify',art:'',dur:1,pos:0,url:''});openSpotify()}
+      else{const i=p.item,im=(i.album||i).images||i.show?.images||[];spot.has=true;Object.assign(S,{title:i.name||'',artist:(i.artists||[]).map(a=>a.name).join(', ')||i.show?.name||'',art:(im[0]?.url||'').startsWith('https://')?im[0].url:'',dur:i.duration_ms||1,pos:p.progress_ms||0,playing:!!p.is_playing,url:i.external_urls?.spotify||''});
+        say(p.device?.name?`On ${p.device.name}.`:'',S.url.startsWith('https://')?S.url:'','Open in Spotify')}
+      show()}
+  }catch(e){if(tok)say(e.message==='Failed to fetch'||e.message==='Load failed'?'No connection to Spotify.':e.message)}
+  timer=setTimeout(poll,S.playing?4000:7000);
+}
+async function cmd(f){hush=Date.now()+1500;try{await f()}catch(e){if(tok)e.status===404?openSpotify():say(e.message);S.playing=false;show()}clearTimeout(timer);hush=Date.now()+500;timer=setTimeout(poll,800)}
+const spot={has:false,load(){show()},
+ play(pos){if(pos!=null)S.pos=pos;S.playing=true;show();cmd(async()=>{let q='';try{if(pos!=null)await api('/seek?position_ms='+Math.round(pos),'PUT');await api('/play','PUT')}catch(e){if(e.status!==404)throw e;const d=(await api('/devices'))?.devices?.find(d=>!d.is_restricted);if(!d)throw e;q='?device_id='+encodeURIComponent(d.id);await api('/play'+q,'PUT')}})},
+ pause(){S.playing=false;show();cmd(()=>api('/pause','PUT'))},
+ seek(p){S.pos=p;show();cmd(()=>api('/seek?position_ms='+Math.round(p),'PUT'))},
+ next(){S.pos=0;show();cmd(()=>api('/next','POST'))},
+ prev(){if(S.pos>4000)return this.seek(0);S.pos=0;show();cmd(()=>api('/previous','POST'))}};
+let src=demo;
+function join(){sound(false);src=spot;S.playing=false;$('connect').textContent='Spotify';say('Connecting to Spotify…');poll()}
+function leave(m){tok=null;store.del('tok');clearTimeout(timer);src=demo;spot.has=false;S.playing=false;S.pos=0;$('connect').textContent='Connect Spotify';demo.load();say(m||'')}
+
+/* ---------- tonearm: its angle is the place in the song ---------- */
+const C=[175,203],P=[352,58],L=220,deg=180/Math.PI,D=Math.hypot(C[0]-P[0],C[1]-P[1]),base=Math.atan2(C[1]-P[1],C[0]-P[0])*deg-90;
+const at=r=>base-Math.acos((L*L+D*D-r*r)/(2*L*D))*deg, OUT=at(147),IN=at(64),REST=-3;
+let arm=REST,drag=null,spin=0,last=performance.now(),scrub=false;
+const target=()=>S.playing?OUT+(IN-OUT)*clamp(S.pos/S.dur,0,1):REST;
+const setArm=()=>{$('arm').setAttribute('transform',`translate(${P}) rotate(${arm})`);const up=drag==='arm'?1:0;$('armshadow').setAttribute('transform',`translate(${P[0]+4+up*5} ${P[1]+6+up*8}) rotate(${arm})`)};
+const local=e=>{const b=$('stage').getBoundingClientRect();return[(e.clientX-b.left)/b.width*400,(e.clientY-b.top)/b.height*400]};
+const ang=(e,o)=>{const p=local(e);return Math.atan2(p[1]-o[1],p[0]-o[0])*deg}, diff=(a,b)=>((a-b+540)%360)-180;
+let grab=0,from=0,turned=0;
+$('arm').addEventListener('pointerdown',e=>{if(drag)return;drag='arm';$('arm').setPointerCapture(e.pointerId);grab=ang(e,P);from=arm;if(src===demo&&S.playing)sound(false);e.preventDefault()});
+$('arm').addEventListener('pointermove',e=>{if(drag==='arm')arm=clamp(from+diff(ang(e,P),grab),REST-4,IN+2)});
+const drop=()=>{if(drag!=='arm')return;drag=null;if(arm<(REST+OUT)/2)S.playing?src.pause():show();else src.play(clamp((arm-OUT)/(IN-OUT),0,.98)*S.dur)};
+$('arm').addEventListener('pointerup',drop);$('arm').addEventListener('pointercancel',()=>{if(drag==='arm'){drag=null;if(S.playing&&src===demo)sound(true)}});
+$('arm').addEventListener('keydown',e=>{const k={ArrowLeft:1,ArrowUp:1,ArrowRight:-1,ArrowDown:-1}[e.key];if(k){e.preventDefault();const p=S.pos+k*5000;S.playing?(p<0?src.pause():src.seek(Math.min(p,S.dur*.98))):k>0&&src.play()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+/* turning the record by hand winds the song: one turn is 10 seconds */
+$('disc').addEventListener('pointerdown',e=>{if(drag)return;drag='disc';$('disc').setPointerCapture(e.pointerId);grab=ang(e,C);turned=0;from=S.pos});
+$('disc').addEventListener('pointermove',e=>{if(drag!=='disc')return;const a=ang(e,C),d=diff(a,grab);grab=a;turned+=d;spin+=d;S.pos=clamp(from+turned/360*10000,0,S.dur*.98)});
+$('disc').addEventListener('pointerup',()=>{if(drag!=='disc')return;drag=null;if(Math.abs(turned)>8)src.seek(S.pos);else S.pos=from});
+$('disc').addEventListener('pointercancel',()=>{if(drag==='disc'){drag=null;S.pos=from}});
+
+/* ---------- screen ---------- */
+let art=null;
+function show(){
+  $('title').textContent=S.title;$('artist').textContent=S.artist;$('t1').textContent=mmss(S.dur>1?S.dur:0);
+  $('pp').setAttribute('d',S.playing?'M5 3h5v18H5zM14 3h5v18h-5z':'M6 3l15 9-15 9z');$('play').setAttribute('aria-label',S.playing?'Pause':'Play');
+  if(art!==S.art){art=S.art;paint()}
+}
+const toggle=()=>S.playing?src.pause():src.play();
+$('play').onclick=toggle;$('next').onclick=()=>src.next();$('prev').onclick=()=>src.prev();
+$('seek').addEventListener('input',e=>{scrub=true;$('t0').textContent=mmss(e.target.value/1000*S.dur);e.target.style.setProperty('--p',e.target.value/10+'%')});
+$('seek').addEventListener('change',e=>{scrub=false;src.seek(e.target.value/1000*S.dur)});
+let sec=-1;
+function frame(t){
+  const dt=Math.min(t-last,1000);last=t;
+  if(S.playing&&drag!=='disc'&&drag!=='arm'){S.pos=Math.min(S.pos+dt,S.dur);if(!still)spin+=dt*.2;if(src===demo){band();if(S.pos>=S.dur)demo.next()}}
+  $('disc').style.transform=`rotate(${spin%360}deg)`;
+  if(drag!=='arm'){const g=target();arm=still?g:arm+(g-arm)*(1-Math.exp(-dt/170))}
+  setArm();
+  if(!scrub){const p=S.dur>1?S.pos/S.dur:0,s=Math.floor(S.pos/1000);$('seek').value=p*1000;$('seek').style.setProperty('--p',p*100+'%');if(s!==sec){sec=s;$('t0').textContent=mmss(S.pos);$('arm').setAttribute('aria-valuenow',Math.round(p*100));$('arm').setAttribute('aria-valuetext',S.playing?`On the record, ${mmss(S.pos)}`:'Off the record')}}
+  requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(src===demo&&S.playing)demo.pause()}else if(tok)poll()});
+
+/* ---------- connect ---------- */
+$('ruri').textContent=REDIR;$('cid').value=store.get('cid','');$('cid').addEventListener('input',()=>$('cid').setCustomValidity(''));
+$('connect').onclick=()=>{$('framed').hidden=!framed;$('setup').hidden=framed||!!tok;$('go').hidden=framed||!!tok;$('out').hidden=!tok;$('dh').textContent=tok?'Spotify is connected':framed?'Spotify needs its own address':'Connect Spotify';$('dlg').showModal()};
+$('close').onclick=()=>$('dlg').close();$('out').onclick=()=>{$('dlg').close();leave()};$('go').onclick=()=>login().catch(e=>{$('dlg').close();say(e.message)});
+
+demo.load();paint();say('Drag the brass arm onto the record.');requestAnimationFrame(frame);
+(async()=>{
+  const q=new URLSearchParams(location.search);
+  if(!framed&&(q.has('code')||q.has('error'))){
+    const k=store.get('pkce',null);store.del('pkce');history.replaceState(null,'',location.pathname);
+    if(q.has('error')||!k||k.state!==q.get('state'))return say('Spotify sign-in was not finished. Try again.');
+    try{await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIR,code_verifier:k.v})}catch(e){return say(e.message)}
+  }
+  if(tok&&!framed)join();
+})();
+}
+</script>
+</body>
+</html>
